@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Will You Be My Valentine?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Comic Sans MS', 'Comic Neue', cursive;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px 40px 40px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      max-width: 420px;
+      width: 92%;
+    }
+
+    h1 {
+      margin-top: 10px;
+      font-size: 1.9rem;
+    }
+
+    .warning {
+      font-size: 0.95rem;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+
+    img {
+      width: 230px;
+      border-radius: 15px;
+      margin: 15px 0;
+    }
+
+    .buttons {
+      position: relative;
+      height: 140px;
+      margin-top: 20px;
+    }
+
+    button {
+      font-size: 1.1rem;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      user-select: none;
+    }
+
+    #yesBtn {
+      background: #ff4d6d;
+      color: white;
+      z-index: 2;
+    }
+
+    #noBtn {
+      background: #ccc;
+      color: #333;
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%, -50%);
+      pointer-events: none; /* literally impossible to click */
+    }
+
+    .celebration {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      width: 100vw;
+      background: radial-gradient(circle at top, #ffb3c6, #ff4d6d);
+      color: white;
+      text-align: center;
+      animation: pop 0.8s ease-out;
+    }
+
+    .celebration h1 {
+      font-size: 3.2rem;
+      margin-bottom: 10px;
+    }
+
+    .celebration p {
+      font-size: 1.5rem;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .hearts {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 2rem;
+      animation: floatUp 4s linear infinite;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(100vh); opacity: 1; }
+      to { transform: translateY(-10vh); opacity: 0; }
+    }
+
+    /* Screen shake */
+    @keyframes shake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 4px); }
+      40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .shake {
+      animation: shake 0.25s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sound effects -->
+  <audio id="boing" preload="auto" src="https://cdn.pixabay.com/audio/2022/03/15/audio_5a0a4a2b8c.mp3"></audio>
+  <audio id="grow" preload="auto" src="https://cdn.pixabay.com/audio/2022/03/10/audio_9c8b9b3a0c.mp3"></audio>
+  <audio id="yay" preload="auto" src="https://cdn.pixabay.com/audio/2022/08/31/audio_8c8d7c7d7a.mp3"></audio>
+
+  <div class="card" id="mainCard">
+    <h1>Will you be my Valentine? 💖</h1>
+    <div class="warning">If you click no you’re a fatty 😌</div>
+    <img src="https://i.imgflip.com/5u4d9f.jpg" alt="Funny Mort" />
+    <div class="buttons" id="playArea">
+      <button id="yesBtn">Yes 💕</button>
+      <button id="noBtn">No 🙄</button>
+    </div>
+  </div>
+
+  <div class="celebration" id="celebration">
+    <div class="hearts" id="hearts"></div>
+    <h1>I LOVE YOU POOKIE 💘</h1>
+    <p>Locked in forever 🥰</p>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const card = document.getElementById('mainCard');
+    const celebration = document.getElementById('celebration');
+    const hearts = document.getElementById('hearts');
+    const playArea = document.getElementById('playArea');
+
+    const boing = document.getElementById('boing');
+    const grow = document.getElementById('grow');
+    const yay = document.getElementById('yay');
+
+    let yesScale = 1;
+    const YES_GROWTH = 0.05; // slower growth so it feels dramatic, not instant
+
+    // Make NO literally impossible + chaotic movement
+    playArea.addEventListener('mousemove', () => {
+      const x = Math.random() * 80;
+      const y = Math.random() * 80;
+      noBtn.style.left = x + '%';
+      noBtn.style.top = y + '%';
+
+      // shake the whole page when they try to say no
+      document.body.classList.remove('shake');
+      void document.body.offsetWidth; // reflow to restart animation
+      document.body.classList.add('shake');
+
+      boing.currentTime = 0;
+      boing.play();
+
+      // slower yes growth
+      yesScale += YES_GROWTH;
+      yesBtn.style.transform = `scale(${yesScale})`;
+      grow.currentTime = 0;
+      grow.play();
+    });
+
+    // Just in case someone tries anyway
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    });
+
+    yesBtn.addEventListener('click', () => {
+      card.style.display = 'none';
+      celebration.style.display = 'flex';
+      yay.play();
+      spawnHearts();
+    });
+
+    function spawnHearts() {
+      for (let i = 0; i < 40; i++) {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heart.innerText = '💖';
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.animationDuration = 2 + Math.random() * 3 + 's';
+        hearts.appendChild(heart);
+      }
+    }
+  </script>
+
+</body>
+</html>
